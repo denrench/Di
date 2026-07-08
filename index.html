@@ -111,6 +111,20 @@
         /* Босс-баттл */
         .boss-hp-bar { width: 100%; background: #44475a; height: 20px; border-radius: 10px; margin-bottom: 20px; overflow: hidden; border: 2px solid #282a36; }
         .boss-hp-fill { width: 100%; background: #ff5555; height: 100%; transition: width 0.1s ease; }
+        /* Стили для убегающих кнопок */
+        #scr-6 {
+            position: relative; /* Чтобы кнопки не улетали за пределы телефона */
+        }
+        .boss-btn {
+            position: absolute;
+            transition: all 0.1s ease; /* Плавное перемещение */
+            width: calc(100% - 40px); /* Чтобы они не растягивались во весь экран после сдвига */
+            left: 20px;
+        }
+        /* Начальное положение кнопок по высоте, чтобы не слиплись в начале */
+        #b-btn-1 { bottom: 130px; }
+        #b-btn-2 { bottom: 75px; }
+        #b-btn-3 { bottom: 20px; }
     </style>
 </head>
 <body>
@@ -179,14 +193,15 @@
     <!-- ЭКРАН 6: ФАЙТИНГ С КЛОУНОМ -->
     <div class="screen" id="scr-6">
         <p class="story-p" style="font-weight: bold; color: #ff5555;">ФИНАЛЬНАЯ БИТВА С КЛОУНОМ! ХАНА ЕМУ!</p>
-        <p class="story-p">Клоун загнан в угол прямо внутри твоего телефона! Пора применить свои коронные приемы!</p>
+        <p class="story-p">Клоун загнан в угол прямо внутри твоего телефона! Пора применить свои коронные приемы! (Осторожно, он уворачивается!)</p>
         
         <div style="text-align: center; color: #ff5555; font-weight: bold; margin-bottom: 5px;">Здоровье Клоуна</div>
         <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp-fill"></div></div>
 
-        <button class="btn" onclick="hitBoss(15)">⚡ Укусить Клоуна!</button>
-        <button class="btn" onclick="hitBoss(25)">🐕 Натравить Тайсона!</button>
-        <button class="btn" onclick="hitBoss(10)">👅 Показать язык и сделать КУСЬ!</button>
+        <!-- Кнопки теперь имеют класс boss-btn и свои id -->
+        <button class="btn boss-btn" id="b-btn-1" onclick="hitBoss(15, 'b-btn-1')">⚡ Укусить Клоуна!</button>
+        <button class="btn boss-btn" id="b-btn-2" onclick="hitBoss(25, 'b-btn-2')">🐕 Натравить Тайсона!</button>
+        <button class="btn boss-btn" id="b-btn-3" onclick="hitBoss(10, 'b-btn-3')">👅 Показать язык и КУСЬ!</button>
     </div>
 
     <!-- ЭКРАН 7: ФИНАЛ -->
@@ -296,10 +311,28 @@
         }
     }
 
-    function hitBoss(damage) {
+    function hitBoss(damage, btnId) {
         bossHp -= damage;
         if (bossHp < 0) bossHp = 0;
         document.getElementById('hp-fill').style.width = bossHp + '%';
+        
+        // Рандомим перемещение нажатой кнопки
+        const btn = document.getElementById(btnId);
+        const container = document.getElementById('scr-6');
+        
+        // Получаем размеры экрана, чтобы кнопка не вылетела за границы
+        const maxX = container.clientWidth - btn.clientWidth - 20;
+        const maxY = container.clientHeight - 180; // оставляем место сверху под шкалу хп и текст
+        
+        // Генерируем случайные координаты
+        const randomX = Math.floor(Math.random() * maxX) + 10;
+        const randomY = Math.floor(Math.random() * (maxY - 50)) + 120; // смещаем чуть ниже хп-бара
+        
+        // Задаем ширину поменьше, чтобы на новой позиции кнопка смотрелась аккуратно
+        btn.style.width = "180px"; 
+        btn.style.left = randomX + "px";
+        btn.style.top = randomY + "px";
+        btn.style.bottom = "auto"; // сбрасываем нижнюю привязку
         
         if (bossHp <= 0) {
             setTimeout(() => {
