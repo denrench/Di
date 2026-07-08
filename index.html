@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детектив Диана: Дело о пропавшем Стиче</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #121214, #1a1a24);
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .phone-container {
+            width: 100%;
+            max-width: 415px;
+            height: 100vh;
+            max-height: 850px;
+            background: #1e1e24;
+            border-radius: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #2d2d3d;
+        }
+        @media (min-width: 420px) {
+            .phone-container { border-radius: 30px; height: 92vh; }
+        }
+        .header {
+            background: #252530;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #ff79c6;
+            border-bottom: 1px solid #2d2d3d;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            justify-content: center;
+        }
+        .screen.active { display: flex; }
+        .story-p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+        .btn {
+            background: linear-gradient(90deg, #ff79c6, #bd93f9);
+            border: none;
+            color: white;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 121, 198, 0.2);
+        }
+        .btn:hover { transform: translateY(-2px); opacity: 0.95; }
+        .btn:active { transform: translateY(0); }
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #44475a;
+            background: #282a36;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .input-field:focus { border-color: #ff79c6; outline: none; }
+        .error-msg { color: #ff5555; font-size: 14px; margin-bottom: 10px; text-align: center; display: none; }
+        
+        /* Стили для поиска в комнате */
+        .search-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .search-item {
+            background: #282a36;
+            border: 1px solid #44475a;
+            padding: 20px 10px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .search-item.found { border-color: #50fa7b; background: rgba(80, 250, 123, 0.1); }
+        
+        /* Стили чата */
+        .chat-box { background: #181820; border-radius: 12px; padding: 15px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; max-height: 300px; }
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 80%; font-size: 14px; line-height: 1.4; }
+        .msg.in { background: #282a36; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.out { background: #bd93f9; color: black; align-self: flex-end; border-bottom-right-radius: 2px; font-weight: 500; }
+        
+        /* Босс-баттл */
+        .boss-hp-bar { width: 100%; background: #44475a; height: 20px; border-radius: 10px; margin-bottom: 20px; overflow: hidden; border: 2px solid #282a36; }
+        .boss-hp-fill { width: 100%; background: #ff5555; height: 100%; transition: width 0.1s ease; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="header" id="game-header">📱 Входящий вызов...</div>
+
+    <!-- ЭКРАН 1: ЗВОНОК -->
+    <div class="screen active" id="scr-1">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="font-size: 64px; margin-bottom: 10px;">📞</div>
+            <h2 style="margin: 0; color: #ff79c6;">Данил</h2>
+            <p style="color: #8be9fd; margin: 5px 0 0 0;">Видеозвонок...</p>
+        </div>
+        <p class="story-p">Телефон разрывается. На часах ровно 7:00 утра. Твои 6 будильников благополучно проспали, но у тебя есть Данил.</p>
+        <button class="btn" onclick="nextScreen(2)">Ответить на звонок</button>
+    </div>
+
+    <!-- ЭКРАН 2: РАЗГОВОР -->
+    <div class="screen" id="scr-2">
+        <div class="chat-box" style="max-height: 350px;">
+            <div class="msg in"><strong>Данил:</strong> Алё, Лунтик, подъем! Ты время видела? Опять всё на свете проспишь, давай вставай! По видеосвязи вижу, что ты сонная!</div>
+            <div class="msg out"><strong>Диана:</strong> *Высовывает язык в камеру и недовольно бурчит*</div>
+            <div class="msg in"><strong>Данил:</strong> Всё, давай, собирайся на свой Web-design в АМК, некогда на месте сидеть! Сбрасываю.</div>
+        </div>
+        <p class="story-p">Ты кладешь трубку, потягиваешься, поворачиваешься, чтобы обнять любимого Спящего Стича... Но его нет! Кошмар! Кто-то украл Стича прямо из кровати!</p>
+        <button class="btn" onclick="nextScreen(3)">Начать поиски улик</button>
+    </div>
+
+    <!-- ЭКРАН 3: ОБЫСК КОМНАТЫ -->
+    <div class="screen" id="scr-3">
+        <p class="story-p">Усидеть на месте — это не про тебя. Нужно срочно перевернуть комнату! Где будем искать?</p>
+        <div class="search-grid">
+            <div class="search-item" id="item-pillow" onclick="searchLoc('pillow')">🛏️ <br>Под подушкой</div>
+            <div class="search-item" id="item-tayson" onclick="searchLoc('tayson')">🐕 <br>Рядом с Тайсоном</div>
+            <div class="search-item" id="item-deer" onclick="searchLoc('deer')">🦌 <br>У Оленя мамы</div>
+            <div class="search-item" id="item-bag" onclick="searchLoc('bag')">🎒 <br>Сумка АМК</div>
+        </div>
+        <p class="story-p" id="search-feedback" style="font-style: italic; color: #8be9fd;"></p>
+        <button class="btn" id="to-scr4-btn" style="display:none;" onclick="nextScreen(4)">Изучить зацепку</button>
+    </div>
+
+    <!-- ЭКРАН 4: ЧАТ С НАСТЕЙ -->
+    <div class="screen" id="scr-4">
+        <p class="story-p">Улика ведет к Насте из колледжа! Ты открываешь чат с ней. Настя известна тем, что любит копировать твои привычки, но сейчас в чате творится что-то странное...</p>
+        <div class="chat-box">
+            <div class="msg in"><strong>Настя:</strong> Диан, привет! Представляешь, какой-то сумасшедший Клоун взломал мой аккаунт и заблокировал мне доступ!</div>
+            <div class="msg in"><strong>Настя:</strong> Он оставил сообщение для тебя, но оно под паролем. Написал, что ты поймешь, о каком шифре речь...</div>
+        </div>
+        <p class="story-p" style="color: #ff79c6; font-weight: bold;">Загадка Клоуна: "Умножь количество подарков от Данила на количество сердец в твоей цепочке"</p>
+        <input type="number" class="input-field" id="code-input" placeholder="Введите число-пароль">
+        <div class="error-msg" id="err-1">Неверный цифровой ключ! Вспоминай лучше!</div>
+        <button class="btn" onclick="checkCode()">Взломать шифр</button>
+    </div>
+
+    <!-- ЭКРАН 5: КВИЗ КЛОУНА -->
+    <div class="screen" id="scr-5">
+        <p class="story-p" style="color:#ff5555; font-weight: bold;">🤡 КЛОУН ХАКНУЛ СИСТЕМУ:</p>
+        <p class="story-p" id="quiz-text">Ха-ха-ха! Пароль верный. Твой Стич у меня в заложниках! И Оленя твоего я тоже заберу, если не ответишь на мои вопросы про Данила!</p>
+        
+        <div id="quiz-options" style="display: flex; flex-direction: column;">
+            <!-- Сюда JS будет подставлять вопросы -->
+        </div>
+    </div>
+
+    <!-- ЭКРАН 6: ФАЙТИНГ С КЛОУНОМ -->
+    <div class="screen" id="scr-6">
+        <p class="story-p" style="font-weight: bold; color: #ff5555;">ФИНАЛЬНАЯ БИТВА С КЛОУНОМ! ХАНА ЕМУ!</p>
+        <p class="story-p">Клоун загнан в угол прямо внутри твоего телефона! Пора применить свои коронные приемы!</p>
+        
+        <div style="text-align: center; color: #ff5555; font-weight: bold; margin-bottom: 5px;">Здоровье Клоуна</div>
+        <div class="boss-hp-bar"><div class="boss-hp-fill" id="hp-fill"></div></div>
+
+        <button class="btn" onclick="hitBoss(15)">⚡ Укусить Клоуна!</button>
+        <button class="btn" onclick="hitBoss(25)">🐕 Натравить Тайсона!</button>
+        <button class="btn" onclick="hitBoss(10)">👅 Показать язык и сделать КУСЬ!</button>
+    </div>
+
+    <!-- ЭКРАН 7: ФИНАЛ -->
+    <div class="screen" id="scr-7">
+        <div style="text-align: center; margin-bottom: 20px; font-size: 64px;">🧸🎉</div>
+        <h2 style="text-align: center; color: #50fa7b; margin-top: 0;">Стич спасен!</h2>
+        <div style="background: #282a36; padding: 20px; border-radius: 15px; border: 1px solid #44475a; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);">
+            <p style="font-size: 18px; line-height: 1.6; text-align: center; color: #f8f8f2; font-style: italic; margin: 0;">
+                «Лунтик, ты молодец, жду твою реакцию у себя в чате!<br><br>п.с. Данил ❤️»
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let foundItems = { pillow: false, tayson: false, deer: false, bag: false };
+    let currentQuestion = 0;
+    let bossHp = 100;
+
+    const quizData = [
+        {
+            q: "Какой любимый футбольный клуб у Данила, за которым он следит постоянно?",
+            a: ["Реал Мадрид", "Манчестер Сити", "Милан", "Барселона"],
+            correct: 1
+        },
+        {
+            q: "Какое культовое аниме Данил обожает, и ты про него точно знаешь?",
+            a: ["Наруто", "Атака Титанов", "Необъятный океан", "Клинок рассекающий демонов"],
+            correct: 2
+        },
+        {
+            q: "Через какое приложение Данил чаще всего заказывает вещи и проверяет доставку?",
+            a: ["Kaspi", "Pinduoduo", "AliExpress", "Wildberries"],
+            correct: 0
+        }
+    ];
+
+    function nextScreen(scrId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('scr-' + scrId).classList.add('active');
+        
+        // Меняем хедер в зависимости от экрана
+        const header = document.getElementById('game-header');
+        if(scrId === 3) header.innerHTML = "🔍 Обыск комнаты...";
+        if(scrId === 4) header.innerHTML = "💬 Чат: Настя (АМК)";
+        if(scrId === 5) header.innerHTML = "🤡 ВЗЛОМ КЛОУНА";
+        if(scrId === 6) header.innerHTML = "⚔️ БИТВА!";
+        if(scrId === 7) header.innerHTML = "❤️ Финал квеста";
+    }
+
+    function searchLoc(loc) {
+        const feedback = document.getElementById('search-feedback');
+        document.getElementById('item-' + loc).classList.add('found');
+        foundItems[loc] = true;
+
+        if (loc === 'pillow') feedback.innerHTML = "Под подушкой пусто, только пара твоих волосинок.";
+        if (loc === 'deer') feedback.innerHTML = "Мамин Олень преданно охраняет комод. Стича тут нет.";
+        if (loc === 'tayson') feedback.innerHTML = "Тайсон сидит рядом с тобой, преданно гавкает и тычет носом в сторону твоей сумки!";
+        if (loc === 'bag') feedback.innerHTML = "Ты заглядываешь в сумку для колледжа, а там записка от Насти с надписью: 'Диана, Срочно зайди в чат!'";
+
+        // Если проверила Тайсона и сумку (главные улики) — пускаем дальше
+        if (foundItems.tayson && foundItems.bag) {
+            document.getElementById('to-scr4-btn').style.display = 'block';
+        }
+    }
+
+    function checkCode() {
+        const val = document.getElementById('code-input').value;
+        const err = document.getElementById('err-1');
+        if (parseInt(val) === 28) {
+            err.style.display = 'none';
+            nextScreen(5);
+            loadQuiz();
+        } else {
+            err.style.display = 'block';
+        }
+    }
+
+    function loadQuiz() {
+        if (currentQuestion >= quizData.length) {
+            nextScreen(6);
+            return;
+        }
+        const data = quizData[currentQuestion];
+        document.getElementById('quiz-text').innerHTML = `<strong>Вопрос ${currentQuestion + 1}:</strong><br>${data.q}`;
+        
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+        
+        data.a.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(idx);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx) {
+        if (idx === quizData[currentQuestion].correct) {
+            currentQuestion++;
+            loadQuiz();
+        } else {
+            alert("🤡 Клоун хохочет: Неверно! Возвращайся к первому вопросу квиза!");
+            currentQuestion = 0;
+            loadQuiz();
+        }
+    }
+
+    function hitBoss(damage) {
+        bossHp -= damage;
+        if (bossHp < 0) bossHp = 0;
+        document.getElementById('hp-fill').style.width = bossHp + '%';
+        
+        if (bossHp <= 0) {
+            setTimeout(() => {
+                nextScreen(7);
+            }, 300);
+        }
+    }
+</script>
+
+</body>
+</html>
